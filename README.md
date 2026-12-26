@@ -134,4 +134,123 @@ $env:PYTHONPATH = "$PWD\src"
 
 ## Reproducing the pilot workflow
 
-The following commands describe the local Mahad experiment workflow. The configuration and satellite data used in the experiment are local
+The following commands describe the local Mahad experiment workflow. The configuration and satellite data used in the experiment are local and are not included in this public repository.
+
+### 1. Check satellite data access
+
+```powershell
+python scripts/check_data_access.py --config .\custom_config.yaml
+```
+
+### 2. Download Sentinel-2 observations
+
+```powershell
+python scripts/download_data.py --config .\custom_config.yaml
+```
+
+### 3. Prepare the training dataset
+
+```powershell
+python scripts/prepare_dataset.py --config .\custom_config.yaml --model-config .\config\model.yaml --observations .\data\custom_aoi\observations --labels .\data\custom_aoi\labels\worldcover.tif --out .\data\custom_aoi\dataset.npz
+```
+
+### 4. Train the U-Net model
+
+```powershell
+python scripts/train_model.py --config .\config\model.yaml --dataset .\data\custom_aoi\dataset.npz --out .\outputs\mahad_experiment
+```
+
+### 5. Evaluate on held-out test patches
+
+```powershell
+python scripts/evaluate_model.py --checkpoint .\outputs\mahad_experiment\best.pt --dataset .\data\custom_aoi\dataset.npz --split test --out .\outputs\mahad_experiment\test_evaluation.json
+```
+
+### 6. Run multi-date inference
+
+```powershell
+python scripts/run_inference.py --config .\custom_config.yaml --observations .\data\custom_aoi\observations --checkpoint .\outputs\mahad_experiment\best.pt --out .\outputs\mahad_inference --device cuda
+```
+
+The exact results depend on the input observations, configuration, dependencies and hardware.
+
+## Technology stack
+
+- Python
+- PyTorch
+- U-Net
+- Rasterio
+- GeoPandas
+- NumPy
+- Pandas
+- STAC
+- Sentinel-2
+- ESA WorldCover
+- Streamlit
+- Pytest
+
+## Repository structure
+
+```text
+forestwatch-ai/
+├── app.py
+├── assets/
+├── config/
+├── docs/
+├── examples/
+├── scripts/
+├── src/
+│   └── forestwatch/
+│       ├── change_detection/
+│       ├── data/
+│       ├── geospatial/
+│       ├── models/
+│       └── visualization/
+├── tests/
+├── requirements.txt
+├── requirements-full.txt
+└── README.md
+```
+
+## Scientific limitations
+
+This project is an engineering prototype for potential tree-cover change screening.
+
+1. **Weak labels:** ESA WorldCover tree cover is used as a training reference. Tree cover is not equivalent to a formal forest definition.
+2. **Limited training data:** The pilot uses a small study area and limited temporal observations.
+3. **Temporal limitations:** The model's training labels are from 2021. The 2023 observation is used for inference, not as a temporally matched independent training label.
+4. **Potential false positives:** Clouds, shadows, seasonal variation, harvesting, fire and sensor or illumination differences may affect predictions.
+5. **Potential false negatives:** Small changes and changes below the minimum mapping area may be missed.
+6. **No independent validation:** No field-verified or independently interpreted reference dataset has been used to establish real-world forest-loss detection accuracy.
+
+Accordingly, outputs should be interpreted as **potential tree-cover loss candidates**, not confirmed deforestation.
+
+For additional technical details, see:
+
+- `docs/methodology.md`
+- `docs/model_card.md`
+- `docs/limitations.md`
+- `docs/validation.md`
+- `docs/data_sources.md`
+
+## Testing
+
+Run the offline test suite:
+
+```powershell
+python -m pytest -q -m "not network"
+```
+
+Network-dependent tests require access to the relevant satellite data services.
+
+## License
+
+This project is distributed under the MIT License. See `LICENSE`.
+
+## Acknowledgements
+
+Data and infrastructure acknowledgements include ESA Copernicus Sentinel-2, ESA WorldCover, Microsoft Planetary Computer and the Element84 Earth Search catalogue.
+
+---
+
+**Developed as an AI/ML and geospatial engineering portfolio project.**
