@@ -1,0 +1,11 @@
+# Small first-run configuration (~4 x 4 km). Same schema as config/default.yaml.
+aoi:
+  name: small_first_run
+  bbox: [75.22, 13.17, 75.26, 13.21]
+search:
+  max_cloud_cover: 20
+  periods:
+    - {name: baseline,   start: "2021-01-01", end: "2021-03-31"}
+    - {name: monitoring, start: "2023-01-01", end: "2023-03-31"}
+change:
+  min_area_ha: 0.5

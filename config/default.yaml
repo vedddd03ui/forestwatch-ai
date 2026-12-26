@@ -1,0 +1,52 @@
+# ForestWatch AI default configuration.
+# The AOI below is a small DEMONSTRATION area in the Western Ghats (Kudremukh region,
+# Karnataka). It was NOT chosen because forest loss is known there; coordinates are
+# approximate and must be inspected on a map before use. No real run has been verified.
+project:
+  name: forestwatch
+  seed: 42
+  data_dir: data
+  output_dir: outputs
+  model_dir: models
+
+aoi:
+  name: kudremukh_demo
+  bbox: [75.20, 13.15, 75.28, 13.23]   # west, south, east, north (EPSG:4326), ~8 x 9 km
+  geojson: null                        # or path to a GeoJSON polygon file (overrides bbox)
+
+search:
+  catalog: planetary_computer          # primary STAC catalog (see catalogs below)
+  fallback_catalog: earth_search
+  max_cloud_cover: 30                  # scene-level eo:cloud_cover upper bound (%)
+  scenes_per_period: 1
+  timeout_s: 30
+  retries: 3
+  periods:                             # same season in both years to limit phenology effects
+    - {name: baseline,   start: "2021-01-01", end: "2021-03-31"}
+    - {name: monitoring, start: "2023-01-01", end: "2023-03-31"}
+
+processing:
+  resolution_m: 10
+  max_pixels: 25000000
+  invalid_scl_classes: [0, 1, 3, 8, 9, 10, 11]  # nodata, saturated, shadow, cloud med/high, cirrus, snow
+  cloud_like_scl_classes: [3, 8, 9, 10]
+  cloud_buffer_px: 2
+  min_valid_fraction: 0.5
+
+change:
+  forest_threshold: 0.5
+  min_area_ha: 0.5
+  connectivity: 8
+  persistence_confirmations: 1         # >1 needs >=3 usable observations
+
+reference:
+  worldcover_collection: esa-worldcover
+  worldcover_year: 2021
+  worldcover_tree_class: 10
+  hansen_base_url: https://storage.googleapis.com/earthenginepartners-hansen
+  hansen_version: GFC-2024-v1.12
+  # Imagery used for TRAINING must fall inside the WorldCover year (+/- tolerance). Others are excluded.
+  label_period_tolerance_days: 0
+  allow_temporal_mismatch: false       # true = explicitly accept label/imagery date mismatch (NOT recommended)
+  # Hansen lossyear is ANNUAL: only calendar years lying entirely between the two acquisition dates are
+  # used as strict reference; years containing either acquisition date are excluded (see docs/validation.md).

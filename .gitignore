@@ -1,0 +1,39 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+# data and artefacts (never commit raw imagery, labels, checkpoints or credentials)
+data/*
+!data/.gitkeep
+models/*
+!models/.gitkeep
+*.pt
+*.pth
+*.npz
+*.tif
+*.tiff
+outputs/*
+!outputs/.gitkeep
+.streamlit/secrets.toml
+.DS_Store
+
+# Local GPU environment
+.venv-gpu/
+
+# Local experiment configuration
+custom_config.yaml
+
+# Backups and temporary files
+*.bak
+*.backup
+backup_before_release_*/
+
+# Logs
+*.log

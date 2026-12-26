@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ForestWatch AI"
+version: 0.2.0
+type: software
+authors:
+  - family-names: "<YOUR SURNAME>"
+    given-names: "<YOUR GIVEN NAME>"
+license: MIT
+repository-code: "<GITHUB URL - fill in after publishing>"
+abstract: "Engineering implementation of Sentinel-2 based potential forest cover loss detection (U-Net segmentation + multi-date comparison). Not scientifically validated."

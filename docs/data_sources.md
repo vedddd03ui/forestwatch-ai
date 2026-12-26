@@ -1,0 +1,12 @@
+# Data sources and provenance
+Entries were compiled from documentation and web searches; **dataset access from the sandbox was not possible**, so availability of each endpoint is NETWORK UNVERIFIED (see `docs/stac_assumptions.md` for what is documented vs assumed). Verify licences on the official pages before redistribution.
+
+| Dataset | Source | Licence / terms | Resolution | Coverage | Role | Limitations |
+|---|---|---|---|---|---|---|
+| Sentinel-2 L2A | Planetary Computer STAC `sentinel-2-l2a` (primary); Element84 Earth Search `sentinel-2-l2a` (fallback); Copernicus Data Space (diagnostics only) | Copernicus Sentinel data: free, full and open (see Copernicus terms) | 10/20 m | 2015/2017–present | Operational imagery and training input | Clouds; processing-baseline offset; asset naming differs per catalogue |
+| ESA WorldCover 2021 (v200) | Planetary Computer `esa-worldcover` (configurable) | CC BY 4.0 | 10 m | global, 2020 & 2021 | **Weak training labels** (class 10 Tree cover) | Tree cover ≠ forest (plantations, orchards included); map-derived errors; single year |
+| Hansen/UMD Global Forest Change (`GFC-2024-v1.12` default; newer versions exist, e.g. 2025 v1.13) | `https://storage.googleapis.com/earthenginepartners-hansen/<version>/Hansen_<version>_lossyear_<lat>_<lon>.tif` (tile pattern; per-layer file lists at `<version>/lossyear.txt`) | CC BY 4.0 | 30 m | 2001–latest, annual | **Contextual reference** for tree-cover loss agreement | Landsat 30 m, annual "stand-replacement" loss, different definition & sensor; not ground truth |
+| Dynamic World | Google Earth Engine / catalogues | CC BY 4.0 | 10 m | 2015– | Not used (documented option for context) | Near-real-time probabilities; needs GEE or alternative access |
+
+Roles: *training labels* = WorldCover tree cover (weak, not independent); *independent evaluation* = a separate region and/or field/photo-interpreted samples (not yet available — recommended); *change reference* = Hansen lossyear (agreement only); *operational imagery* = unlabeled Sentinel-2 scenes.
+Temporal compatibility: labels (2021) must match imagery year; `prepare_dataset` warns on mismatch. Hansen `lossyear` is **annual**; only calendar years lying entirely between the two acquisition dates are used as strict reference (for Feb 2021 → Feb 2023 that is 2022 only); years containing an acquisition date are excluded (`docs/methodology.md`). WorldCover imagery/label compatibility is enforced by the dataset preparation policy.

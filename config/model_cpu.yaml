@@ -1,0 +1,26 @@
+# Lightweight CPU configuration for smoke tests / low-RAM machines (1 core, ~3 GB RAM).
+unet:
+  base_channels: 8
+  depth: 3
+  dropout: 0.0
+train:
+  patch_size: 64
+  patch_stride: 64
+  batch_size: 4
+  epochs: 5
+  learning_rate: 0.002
+  weight_decay: 0.0001
+  dice_weight: 0.5
+  max_pos_weight: 20.0
+  early_stopping_patience: 3
+  scheduler_factor: 0.5
+  scheduler_patience: 2
+  num_workers: 0
+  min_patch_valid_fraction: 0.8
+  seed: 42
+split:
+  block_px: 128
+  train_fraction: 0.7
+  val_fraction: 0.15
+  test_fraction: 0.15
+  buffer_px: 16

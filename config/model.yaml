@@ -1,0 +1,27 @@
+unet:
+  base_channels: 16
+  depth: 4
+  dropout: 0.1
+
+train:
+  patch_size: 64
+  patch_stride: 32
+  batch_size: 2
+  epochs: 20
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  dice_weight: 0.5
+  max_pos_weight: 20.0
+  early_stopping_patience: 5
+  scheduler_patience: 3
+  scheduler_factor: 0.5
+  num_workers: 0
+  min_patch_valid_fraction: 0.8
+  seed: 42
+
+split:
+  block_px: 128
+  train_fraction: 0.7
+  val_fraction: 0.15
+  test_fraction: 0.15
+  buffer_px: 32

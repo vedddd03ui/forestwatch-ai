@@ -1,0 +1,8 @@
+# Full pipeline: data access + training + inference + app + tests.
+-r requirements.txt
+torch>=2.2,<3
+pystac-client>=0.7,<1
+planetary-computer>=1.0,<2
+requests>=2.31,<3
+pytest>=8,<10
+ruff>=0.4

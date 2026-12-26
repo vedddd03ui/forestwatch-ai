@@ -1,0 +1,27 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  offline-linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        affine: ["affine>=3", "affine==2.4.0"]   # both semantics: matrix-operator API changed between 2.x and 3.x
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements-full.txt && pip install -e . --no-deps
+      - run: pip install "${{ matrix.affine }}"
+      - run: ruff check .
+      - run: python -m pytest
+  offline-windows:   # configured but NOT yet executed by the author (no Windows machine / CI run available)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-full.txt
+      - run: pip install -e . --no-deps
+      - run: python -m pytest
